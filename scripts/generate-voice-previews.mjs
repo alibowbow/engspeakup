@@ -104,7 +104,7 @@ async function readLatestBrowserApiKey() {
     for (const match of raw.matchAll(pattern)) {
       try {
         const parsed = JSON.parse(match[0]);
-        if (parsed?.saveApiKey && parsed?.model === 'gemini-3-flash-preview' && typeof parsed.apiKey === 'string') {
+        if (parsed?.saveApiKey && (parsed?.model === 'gemma-4-31b-it' || parsed?.model === 'gemini-3-flash-preview') && typeof parsed.apiKey === 'string') {
           return parsed.apiKey.trim();
         }
       } catch {
