@@ -4,7 +4,7 @@ import { moreScenarios } from './moreScenarios';
 import { expansionScenarios } from './expansionScenarios';
 
 export const modelPresets = [
-  'gemini-3-flash-preview',
+  'gemma-4-31b-it',
 ];
 
 export const focusSkillOptions = [

@@ -32,6 +32,11 @@ npm run dev
 
 브라우저에서 표시되는 주소를 열고, 우측 설정 패널에서 Gemini API 키를 입력한 뒤 사용하면 됩니다.
 
+## Gemini API 설정
+
+- 텍스트 모델은 **`gemma-4-31b-it` (Gemma 4 31B IT)** 로 고정되어 있고, 음성 낭독(TTS)은 별도의 Gemini 음성 모델을 사용합니다.
+- **무료 API 키 발급 · 앱 연결 · 한도**는 [`docs/gemini-api-setup.md`](docs/gemini-api-setup.md) 매뉴얼을 참고하세요. (Google AI Studio에서 결제 정보 없이 무료 발급 가능)
+
 ## 빌드
 
 ```bash

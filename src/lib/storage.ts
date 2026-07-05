@@ -17,7 +17,7 @@ const STORAGE_KEYS = {
 
 export const defaultSettings: Settings = {
   apiKey: '',
-  model: 'gemini-3-flash-preview',
+  model: 'gemma-4-31b-it',
   saveApiKey: false,
   themeMode: 'light',
   targetLanguage: 'en',

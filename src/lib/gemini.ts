@@ -43,6 +43,14 @@ function toGeminiRole(role: Message['role']): 'user' | 'model' {
   return role === 'assistant' ? 'model' : 'user';
 }
 
+// Gemma models exposed through the Gemini API do not accept the dedicated
+// `systemInstruction` field (the request fails with "Developer instruction is
+// not enabled"). Detect them so the caller can fold the instruction into the
+// first user turn instead.
+function supportsSystemInstruction(model: string): boolean {
+  return !/^(?:models\/)?gemma/i.test(model.trim());
+}
+
 function extractText(payload: unknown): string {
   const candidate = (payload as {
     candidates?: Array<{
@@ -71,33 +79,54 @@ function extractJsonCandidate(text: string): string {
 }
 
 function buildGenerateContentBody({
+  model,
   systemInstruction,
   history = [],
   userPrompt,
   temperature = 0.85,
   responseMimeType = 'text/plain',
   maxOutputTokens = 512,
-}: Omit<GeminiTextRequest, 'apiKey' | 'model'>) {
+}: Omit<GeminiTextRequest, 'apiKey'>) {
+  const contents = [
+    ...history.map((message) => ({
+      role: toGeminiRole(message.role),
+      parts: [{ text: message.text }],
+    })),
+    {
+      role: 'user',
+      parts: [{ text: userPrompt }],
+    },
+  ];
+
+  const generationConfig = {
+    temperature,
+    topP: 0.95,
+    maxOutputTokens,
+    responseMimeType,
+  };
+
+  const instruction = systemInstruction.trim();
+
+  // Gemma models reject the `systemInstruction` field, so merge it into the
+  // first user turn to keep the coaching prompt in effect.
+  if (instruction && !supportsSystemInstruction(model)) {
+    const [firstTurn, ...rest] = contents;
+    const foldedTurn = {
+      ...firstTurn,
+      parts: [{ text: `${instruction}\n\n${firstTurn.parts[0].text}` }],
+    };
+    return {
+      contents: [foldedTurn, ...rest],
+      generationConfig,
+    };
+  }
+
   return {
     systemInstruction: {
       parts: [{ text: systemInstruction }],
     },
-    contents: [
-      ...history.map((message) => ({
-        role: toGeminiRole(message.role),
-        parts: [{ text: message.text }],
-      })),
-      {
-        role: 'user',
-        parts: [{ text: userPrompt }],
-      },
-    ],
-    generationConfig: {
-      temperature,
-      topP: 0.95,
-      maxOutputTokens,
-      responseMimeType,
-    },
+    contents,
+    generationConfig,
   };
 }
 
@@ -165,7 +194,7 @@ export async function generateText({
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(buildGenerateContentBody(request)),
+      body: JSON.stringify(buildGenerateContentBody({ model, ...request })),
     },
   );
 
