@@ -502,8 +502,8 @@ function GeminiGuideModal({ open, onClose }: { open: boolean; onClose: () => voi
             <ol className="guide-steps">
               {GEMINI_ISSUE_STEPS.map((step) => <li key={step}>{step}</li>)}
             </ol>
-            <a className="btn btn-primary btn-block guide-cta" href={AI_STUDIO_URL} target="_blank" rel="noreferrer">
-              Google AI Studio 열기
+            <a className="btn btn-primary btn-block guide-cta" href={AI_STUDIO_URL} target="_blank" rel="noreferrer" aria-label="Google AI Studio 열기 (새 탭에서 열림)">
+              Google AI Studio 열기 <span className="guide-newtab">(새 탭)</span>
             </a>
             <div className="note amber">
               <span className="block-label">보안 주의</span>
@@ -537,7 +537,7 @@ function GeminiGuideModal({ open, onClose }: { open: boolean; onClose: () => voi
             </table>
             <p className="guide-fine">
               위 수치는 참고용 기준값이며 Google 정책에 따라 변동될 수 있어요. 최신 한도는{' '}
-              <a href={GEMINI_RATE_LIMIT_URL} target="_blank" rel="noreferrer">공식 문서</a>에서 확인하세요.
+              <a href={GEMINI_RATE_LIMIT_URL} target="_blank" rel="noreferrer" aria-label="공식 문서 (새 탭에서 열림)">공식 문서<span className="guide-newtab"> (새 탭)</span></a>에서 확인하세요.
               한도를 넘으면 <code>429</code> 오류가 나며, 하루 한도는 태평양 표준시 자정에 초기화돼요.
               음성(TTS)은 텍스트와 별도의 한도를 사용해요.
             </p>
