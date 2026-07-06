@@ -690,6 +690,44 @@ ul { list-style: none; }
 .picker-row:hover { background: var(--surface-3); }
 .picker-row.sel { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 32%, transparent); }
 
+/* ============================ Gemini 안내 매뉴얼 모달 ============================ */
+.guide-scrim { z-index: 120; }
+.guide-modal { z-index: 121; width: min(560px, calc(100vw - 32px)); }
+.guide-body { gap: 22px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.guide-lead { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+.guide-lead strong { color: var(--ink); }
+.guide-section { display: flex; flex-direction: column; gap: 11px; }
+.guide-section > h4 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.guide-section > h4 svg { width: 17px; height: 17px; color: var(--brand); }
+.guide-steps { display: flex; flex-direction: column; gap: 10px; counter-reset: step; list-style: none; padding: 0; }
+.guide-steps li { position: relative; padding-left: 34px; line-height: 1.55; color: var(--muted); }
+.guide-steps li::before {
+  counter-increment: step; content: counter(step);
+  position: absolute; left: 0; top: -1px; width: 24px; height: 24px;
+  display: grid; place-items: center; border-radius: var(--r-full);
+  background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 700;
+}
+.guide-cta { text-decoration: none; margin-top: 2px; }
+.guide-newtab { font-size: 0.85em; font-weight: 600; opacity: 0.75; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.guide-table th, .guide-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.guide-table thead th { color: var(--faint); font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.guide-table tbody tr:last-child td { border-bottom: none; }
+.guide-table td { color: var(--muted); }
+.guide-body code {
+  font-family: var(--font-mono);
+  font-size: 12px; color: var(--ink);
+  background: var(--surface-3); border: 1px solid var(--line);
+  padding: 1px 6px; border-radius: 6px;
+}
+.guide-fine { font-size: 12px; color: var(--faint); line-height: 1.6; }
+.guide-fine a, .guide-lead a { color: var(--brand); font-weight: 600; }
+.guide-body .note .block-label { display: block; }
+.guide-faq { display: flex; flex-direction: column; gap: 12px; }
+.guide-faq-row { display: flex; flex-direction: column; gap: 4px; }
+.guide-faq-row dt { font-size: 12.5px; }
+.guide-faq-row dd { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0; }
+
 /* ============================ Toast ============================ */
 .toast-wrap { position: fixed; right: 24px; bottom: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
 .toast {
