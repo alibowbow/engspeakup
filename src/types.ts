@@ -18,6 +18,18 @@ export interface VocabularyCard {
   example: string;
 }
 
+export interface JapanesePhrase {
+  text: string;
+  /** Hiragana reading, spaced for learners. */
+  reading: string;
+  meaningKo: string;
+}
+
+export interface JapaneseKit {
+  phrases: JapanesePhrase[];
+  vocabulary: JapanesePhrase[];
+}
+
 export interface Scenario {
   id: string;
   title: string;
