@@ -8,8 +8,10 @@ import type {
   SessionSummary,
   Settings,
   SuggestionBundle,
+  TurnCoach,
   VocabularyCard,
 } from '../types';
+import { scenarioKit } from '../data/kits';
 import { languageName } from '../data/languages';
 
 const coachModeGuide: Record<CoachMode, string> = {
@@ -154,18 +156,15 @@ export function buildConversationSystemPrompt(
   const aiRole = session.roleplayMode === 'normal' ? resolved.aiRole : resolved.userRole;
   const learnerName = settings.userName.trim() || 'the learner';
   const lang = languageName(settings.targetLanguage);
-  const isEnglish = settings.targetLanguage === 'en';
-  const expressionsLine = isEnglish
-    ? `Important expressions to encourage: ${resolved.keyExpressions.join(' | ')}`
-    : `Speak only in natural, situation-appropriate ${lang}. Do not insert English vocabulary unless the learner does first.`;
+  const expressions = settings.targetLanguage === 'en' ? resolved.keyExpressions : scenarioKit(resolved, settings.targetLanguage).phrases.map((phrase) => phrase.text);
   return `
 You are SpeakUp Studio, an elite ${lang} speaking coach and roleplay partner.
 The learner is a Korean speaker practicing ${lang}. Their name is ${learnerName}.
 Respond in ${lang} unless the learner explicitly asks for Korean.
 Stay fully inside the scenario and move the conversation forward naturally.
-Keep each reply to 1-3 short paragraphs or 1-4 concise sentences.
+Your replies are read aloud: 1-3 short spoken sentences, no lists, markdown, emoji or stage directions.
 Ask at most one follow-up question at a time.
-If the learner makes a mistake, model the correct form naturally inside your response instead of turning the chat into a grammar lecture.
+If the learner makes a mistake, model the correct form naturally inside your response. The app shows corrections separately, so never explain grammar here.
 
 Scenario title: ${resolved.title}
 Scenario category: ${resolved.category}
@@ -175,7 +174,7 @@ Learner role: ${userRole}
 Your role: ${aiRole}
 Conversation goals: ${resolved.goals.join(' | ')}
 Mission steps: ${resolved.missionSteps.join(' | ')}
-${expressionsLine}
+Expressions worth drawing out: ${expressions.join(' | ') || 'none'}
 Focus skill: ${session.focusSkill}
 Learner notes: ${session.notes || 'none'}
 Scenario tone: ${resolved.systemTone}
@@ -209,13 +208,69 @@ Recent turns:
 ${lastTurns || 'No conversation yet.'}
 
 Rules:
-- Give exactly 3 suggestions.
+- Give exactly 3 suggestions, from simplest to most advanced.
 - Write every suggestion in ${language}, natural and sayable aloud.
 - Keep them short to medium length.
 - Make the learner sound competent, not robotic.
 - Write coachTip and focusPoint in Korean.
 `.trim();
 }
+
+/**
+ * The quick check after every learner turn: a correction, and which mission
+ * steps the conversation has completed so far.
+ */
+export function buildTurnCoachPrompt(scenario: Scenario, session: Session, sentence: string, language: string): string {
+  const resolved = resolveScenarioDetails(scenario, session);
+  const recent = session.messages
+    .slice(-7)
+    .map((message) => `${message.role === 'user' ? 'LEARNER' : 'PARTNER'}: ${message.text}`)
+    .join('\n');
+  return `
+You check one sentence a Korean learner just said in a ${language} roleplay.
+Return only this JSON:
+{"ok": true, "corrected": "", "noteKo": "", "doneSteps": []}
+
+Situation: ${resolved.title}
+Learner role: ${session.roleplayMode === 'normal' ? resolved.userRole : resolved.aiRole}
+Mission steps:
+${resolved.missionSteps.map((step, index) => `${index}. ${step}`).join('\n')}
+Conversation:
+${recent}
+
+Sentence to check: ${sentence}
+
+Rules:
+- It may come from speech recognition: ignore capitalization and punctuation.
+- ok is true when a native speaker would find it natural enough here. Then corrected is the sentence itself and noteKo is "".
+- Otherwise corrected is the closest natural ${language} sentence, keeping the learner's meaning and level.
+- noteKo is one short Korean sentence saying what changed and why.
+- doneSteps lists the numbers of the mission steps the learner has completed anywhere in the conversation.
+`.trim();
+}
+
+export interface TurnCheck {
+  coach: TurnCoach;
+  doneSteps: string[];
+}
+
+export function normalizeTurnCheck(
+  payload: { ok?: unknown; corrected?: unknown; noteKo?: unknown; doneSteps?: unknown },
+  sentence: string,
+  missionSteps: string[],
+): TurnCheck {
+  const corrected = typeof payload.corrected === 'string' && payload.corrected.trim() ? payload.corrected.trim() : sentence;
+  const same = (text: string) => text.toLowerCase().replace(/[\s.,!?'"’‘“”。、！？]/g, '');
+  const ok = payload.ok === true || same(corrected) === same(sentence);
+  const steps = Array.isArray(payload.doneSteps) ? payload.doneSteps : [];
+  return {
+    coach: { ok, corrected: ok ? sentence : corrected, noteKo: ok || typeof payload.noteKo !== 'string' ? '' : payload.noteKo.trim() },
+    doneSteps: missionSteps.filter((_, index) => steps.some((step) => Number(step) === index)),
+  };
+}
+
+export const buildTranslationPrompt = (text: string, language: string) =>
+  `Translate this ${language} line from a conversation into natural spoken Korean. Return only the translation.\n\n${text}`;
 
 export function buildAnalysisPrompt(
   scenario: Scenario,
@@ -238,6 +293,7 @@ Analyze one learner sentence in context and return strict JSON with this shape:
   "vocabulary": [
     {
       "phrase": "",
+      "reading": "hiragana for Japanese, otherwise empty",
       "meaningKo": "",
       "example": ""
     }
@@ -253,7 +309,7 @@ Rules:
 - Keep the tone constructive and specific.
 - If grammar is solid, say so plainly.
 - Revision should be one polished ${language} sentence.
-- koreanSummary must be written in Korean.
+- overview, strengths, grammar, naturalness and koreanSummary must be written in Korean.
 - Vocabulary phrases must be in ${language}, with up to 3 useful chunks from the improved sentence or scenario.
 `.trim();
 }
@@ -274,6 +330,7 @@ Return strict JSON with this shape:
   "notableVocabulary": [
     {
       "phrase": "",
+      "reading": "hiragana for Japanese, otherwise empty",
       "meaningKo": "",
       "example": ""
     }
@@ -287,6 +344,7 @@ Transcript:
 ${transcript}
 
 Rules:
+- Write summary, wins, nextFocus and homework in Korean. notableVocabulary phrases and examples stay in ${language}.
 - Summary should be short and concrete.
 - Wins should point to what the learner did well.
 - Next focus should identify specific improvement targets.
@@ -373,39 +431,10 @@ Rules:
 `.trim();
 }
 
-export function buildOfflineSummary(scenario: Scenario, session: Session): SessionSummary {
-  const userTurns = session.messages.filter((message) => message.role === 'user').length;
-  const fallbackVocabulary = scenario.vocabulary.slice(0, 3);
-  return {
-    summary: `${scenario.title} 세션에서 총 ${userTurns}번 영어로 말했습니다. 다음에는 ${session.focusSkill.toLowerCase()}에 더 집중하면 좋습니다.`,
-    wins: [
-      `${scenario.title} 맥락을 끝까지 유지했습니다.`,
-      `실전 표현을 직접 말해 보는 흐름을 만들었습니다.`,
-    ],
-    nextFocus: [
-      `${session.focusSkill} 중심으로 문장을 더 짧고 선명하게 다듬기`,
-      `질문을 받았을 때 핵심부터 답하고 근거를 붙이기`,
-    ],
-    homework: [
-      `시나리오 핵심 표현 ${scenario.keyExpressions[0]}를 포함해 3문장 다시 말하기`,
-      `${scenario.challenge}`,
-    ],
-    notableVocabulary: fallbackVocabulary,
-  };
-}
-
-export function normalizeSuggestionBundle(
-  payload: Partial<SuggestionBundle>,
-  fallback: Scenario,
-): SuggestionBundle {
-  const suggestions = (payload.suggestions ?? []).filter(Boolean).slice(0, 3);
-  return {
-    suggestions: suggestions.length ? suggestions : fallback.warmups.slice(0, 3),
-    coachTip:
-      payload.coachTip?.trim() ||
-      `${fallback.goals[0]}에 맞춰 한 문장씩 또렷하게 말해 보세요.`,
-    focusPoint: payload.focusPoint?.trim() || fallback.challenge,
-  };
+export function normalizeSuggestionBundle(payload: Partial<SuggestionBundle>): SuggestionBundle {
+  const suggestions = (Array.isArray(payload.suggestions) ? payload.suggestions : []).filter(Boolean).slice(0, 3);
+  if (!suggestions.length) throw new Error('AI가 추천을 만들지 못했어요. 다시 시도해 주세요.');
+  return { suggestions, coachTip: payload.coachTip?.trim() ?? '', focusPoint: payload.focusPoint?.trim() ?? '' };
 }
 
 export function normalizeAnalysisEntry(
@@ -432,21 +461,15 @@ export function normalizeAnalysisEntry(
   };
 }
 
-export function normalizeSummary(
-  payload: Partial<SessionSummary>,
-  fallback: SessionSummary,
-): SessionSummary {
-  const wins = (payload.wins ?? []).filter(Boolean).slice(0, 4);
-  const nextFocus = (payload.nextFocus ?? []).filter(Boolean).slice(0, 4);
-  const homework = (payload.homework ?? []).filter(Boolean).slice(0, 4);
+export function normalizeSummary(payload: Partial<SessionSummary>): SessionSummary {
+  const list = (items?: string[]) => (Array.isArray(items) ? items : []).filter(Boolean).slice(0, 4);
+  if (!payload.summary?.trim()) throw new Error('AI가 요약을 만들지 못했어요. 다시 시도해 주세요.');
   return {
-    summary: payload.summary?.trim() || fallback.summary,
-    wins: wins.length ? wins : fallback.wins,
-    nextFocus: nextFocus.length ? nextFocus : fallback.nextFocus,
-    homework: homework.length ? homework : fallback.homework,
-    notableVocabulary: normalizeVocabularyList(
-      payload.notableVocabulary ?? fallback.notableVocabulary,
-    ),
+    summary: payload.summary.trim(),
+    wins: list(payload.wins),
+    nextFocus: list(payload.nextFocus),
+    homework: list(payload.homework),
+    notableVocabulary: normalizeVocabularyList(payload.notableVocabulary ?? []),
   };
 }
 
@@ -485,6 +508,7 @@ export function normalizeVocabularyList(cards: VocabularyCard[]): VocabularyCard
       phrase: card.phrase?.trim() ?? '',
       meaningKo: card.meaningKo?.trim() ?? '',
       example: card.example?.trim() ?? '',
+      ...(card.reading?.trim() ? { reading: card.reading.trim() } : {}),
     }))
     .filter((card) => card.phrase && card.meaningKo)
     .slice(0, 8);

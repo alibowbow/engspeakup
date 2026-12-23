@@ -51,16 +51,17 @@ function supportsSystemInstruction(model: string): boolean {
   return !/^(?:models\/)?gemma/i.test(model.trim());
 }
 
-function extractText(payload: unknown): string {
+export function extractText(payload: unknown): string {
   const candidate = (payload as {
     candidates?: Array<{
       content?: { parts?: Array<{ text?: string }> };
     }>;
   }).candidates?.[0];
-  return candidate?.content?.parts?.map((part) => part.text ?? '').join('')?.trim() ?? '';
+  // Not trimmed: a streamed piece may begin or end with the space between two words.
+  return candidate?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
 }
 
-function extractJsonCandidate(text: string): string {
+export function extractJsonCandidate(text: string): string {
   const trimmed = text.trim();
   if (!trimmed) {
     return '{}';
@@ -204,7 +205,7 @@ export async function generateText({
   }
 
   const payload = (await response.json()) as unknown;
-  const text = extractText(payload);
+  const text = extractText(payload).trim();
   if (!text) {
     throw new Error('Gemini response did not contain text.');
   }

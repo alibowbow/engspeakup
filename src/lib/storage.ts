@@ -25,7 +25,8 @@ export const defaultSettings: Settings = {
   coachMode: 'balanced',
   voiceName: GEMINI_TTS_DEFAULT_VOICE,
   speechRate: 1,
-  autoSpeakAi: false,
+  autoSpeakAi: true,
+  autoCoach: true,
   dailyMinutesGoal: 20,
 };
 
@@ -121,16 +122,16 @@ export function createExportBundle(
   };
 }
 
-export async function parseImportFile(file: File): Promise<ExportBundle> {
-  const raw = await file.text();
-  const parsed = JSON.parse(raw) as ExportBundle;
+/** Reads an exported file's text; throws when it is not one. */
+export function parseImport(raw: string): ExportBundle {
+  const parsed = JSON.parse(raw) as Partial<ExportBundle>;
+  if (!Array.isArray(parsed.sessions)) throw new Error('SpeakUp에서 내보낸 파일이 아니에요.');
   return {
-    settings: {
-      ...defaultSettings,
-      ...parsed.settings,
-    },
-    sessions: parsed.sessions ?? [],
+    settings: { ...defaultSettings, ...parsed.settings },
+    sessions: parsed.sessions,
     analyses: parsed.analyses ?? [],
     vocabulary: parsed.vocabulary ?? [],
   };
 }
+
+export const parseImportFile = async (file: File): Promise<ExportBundle> => parseImport(await file.text());

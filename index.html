@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="SpeakUp Studio는 몰입형 채팅 연습, AI 역할극, 복습, 진행도 추적에 집중한 프리미엄 영어 말하기 코치입니다."
+      content="AI와 역할극으로 영어와 일본어 말하기를 연습해요. 말할 때마다 교정하고, 고친 문장은 복습 카드로 남겨요."
     />
     <script>
       try {
@@ -16,12 +16,9 @@
         document.documentElement.style.colorScheme = theme;
       } catch {}
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <!-- web-only: the build for 들퍼레 leaves this font out and loads nothing from the network -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <!-- /web-only -->
     <title>SpeakUp Studio</title>
     <script type="module" src="/src/main.tsx"></script>
   </head>

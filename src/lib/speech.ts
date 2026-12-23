@@ -1,10 +1,8 @@
 import { generateSpeechAudio, GeminiSpeechError } from './gemini';
+import type { ListenHandlers } from './host';
 
-interface RecognitionOptions {
-  lang?: string;
-  onResult: (text: string) => void;
-  onError?: (message: string) => void;
-  onEnd?: () => void;
+interface RecognitionResult extends ArrayLike<{ transcript: string }> {
+  isFinal: boolean;
 }
 
 type RecognitionCtor = new () => {
@@ -13,7 +11,8 @@ type RecognitionCtor = new () => {
   maxAlternatives: number;
   start: () => void;
   stop: () => void;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  abort: () => void;
+  onresult: ((event: { results: ArrayLike<RecognitionResult> }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
 };
@@ -91,36 +90,53 @@ export function isSpeechRecognitionSupported(): boolean {
   return Boolean(getRecognitionCtor());
 }
 
-export function listenOnce({
-  lang = 'en-US',
-  onResult,
-  onError,
-  onEnd,
-}: RecognitionOptions): (() => void) | null {
+const RECOGNITION_ERRORS: Record<string, string> = {
+  'not-allowed': '마이크 권한이 필요해요. 브라우저 주소창의 자물쇠에서 마이크를 허용해 주세요.',
+  'service-not-allowed': '이 브라우저에서는 음성 인식을 쓸 수 없어요.',
+  'audio-capture': '마이크를 찾지 못했어요.',
+  network: '음성 인식 서비스에 연결하지 못했어요.',
+  'language-not-supported': '이 브라우저의 음성 인식이 이 언어를 지원하지 않아요.',
+};
+
+/** Listens to one utterance in the browser; it ends by itself when the learner stops talking. */
+export function browserListen(speechLang: string, handlers: ListenHandlers): { finish: () => void; cancel: () => void } {
   const Recognition = getRecognitionCtor();
   if (!Recognition) {
-    onError?.('이 브라우저는 음성 입력을 지원하지 않습니다.');
-    return null;
+    handlers.onError('이 브라우저는 음성 입력을 지원하지 않아요. Chrome이나 Edge에서 열어 주세요.', false);
+    return { finish: () => undefined, cancel: () => undefined };
   }
-
   const recognition = new Recognition();
-  recognition.lang = lang;
-  recognition.interimResults = false;
+  let words = '';
+  let settled = false;
+  const settle = (report: () => void) => {
+    if (settled) return;
+    settled = true;
+    report();
+  };
+  recognition.lang = speechLang;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 1;
   recognition.onresult = (event) => {
-    const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-    if (transcript) {
-      onResult(transcript);
-    }
+    words = Array.from(event.results, (result) => result[0]?.transcript ?? '').join('').trim();
+    if (words && !settled) handlers.onPartial?.(words);
   };
   recognition.onerror = (event) => {
-    onError?.(event.error || '음성 입력 중 오류가 발생했습니다.');
+    if (event.error === 'aborted') return;
+    settle(() => handlers.onError(RECOGNITION_ERRORS[event.error] ?? '말씀을 알아듣지 못했어요.', event.error === 'no-speech'));
   };
-  recognition.onend = () => {
-    onEnd?.();
+  recognition.onend = () => settle(() => (words ? handlers.onFinal(words) : handlers.onError('말씀을 알아듣지 못했어요.', true)));
+  try {
+    recognition.start();
+  } catch {
+    settle(() => handlers.onError('마이크를 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.', false));
+  }
+  return {
+    finish: () => recognition.stop(),
+    cancel: () => {
+      settled = true;
+      recognition.abort();
+    },
   };
-  recognition.start();
-  return () => recognition.stop();
 }
 
 export function loadVoices(): SpeechSynthesisVoice[] {
