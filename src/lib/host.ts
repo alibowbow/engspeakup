@@ -24,6 +24,7 @@ type Incoming =
   | { type: 'ai.delta'; id: string; text: string }
   | { type: 'ai.done'; id: string; text: string }
   | { type: 'ai.error'; id: string; message: string }
+  | { type: 'listen.ready'; id: string }
   | { type: 'listen.partial'; id: string; text: string }
   | { type: 'listen.final'; id: string; text: string }
   | { type: 'listen.error'; id: string; message: string; silent?: boolean }
@@ -37,6 +38,8 @@ declare global {
     speakupReceive?: (message: Incoming) => void;
     /** Returns true when the page used the back gesture itself. */
     speakupBack?: () => boolean;
+    /** The page is about to be covered: a voice conversation waits for the learner to come back. */
+    speakupPause?: () => void;
   }
 }
 
@@ -104,6 +107,8 @@ export function hostAsk(instructions: string, input: string, onText?: (text: str
 }
 
 export interface ListenHandlers {
+  /** The microphone is open; words before this are lost. */
+  onReady?: () => void;
   onPartial?: (text: string) => void;
   onFinal: (text: string) => void;
   /** silent: nothing was said, as opposed to a microphone or network problem. */
@@ -114,7 +119,8 @@ const SPEECH_LANG: Record<LearnLanguage, string> = { en: 'en-US', ja: 'ja-JP' };
 
 export function hostListen(language: LearnLanguage, handlers: ListenHandlers): { finish: () => void; cancel: () => void } {
   const id = open({ type: 'listen', lang: SPEECH_LANG[language] }, (message, done) => {
-    if (message.type === 'listen.partial') handlers.onPartial?.(message.text);
+    if (message.type === 'listen.ready') handlers.onReady?.();
+    else if (message.type === 'listen.partial') handlers.onPartial?.(message.text);
     else if (message.type === 'listen.final') {
       done();
       handlers.onFinal(message.text);

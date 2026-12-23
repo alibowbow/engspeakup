@@ -12,8 +12,8 @@ import { hostOpenFile, hostSaveFile, hostState, inHost, watchHost } from '../lib
 import { mergeCards, nextSchedule, type Recall } from '../lib/srs';
 import { dayKey, minutesByDay, streakDays } from '../lib/stats';
 import {
-  clearWorkspace, createExportBundle, defaultSettings, loadActiveSessionId, loadAnalyses, loadSessions, loadSettings, loadVocabulary,
-  parseImport, saveActiveSessionId, saveAnalyses, saveSessions, saveSettings, saveVocabulary,
+  clearWorkspace, createExportBundle, defaultSettings, loadActiveSessionId, loadAnalyses, loadSessions, loadSettings, loadView, loadVocabulary,
+  parseImport, saveActiveSessionId, saveAnalyses, saveSessions, saveSettings, saveView, saveVocabulary,
 } from '../lib/storage';
 import { hush, speak } from '../lib/voice';
 import type {
@@ -48,7 +48,7 @@ export const sessionLanguage = (session: Session): LearnLanguage => session.lang
 const HISTORY = 14;
 
 export function useStudio() {
-  const [view, setView] = useState<PracticeView>('home');
+  const [view, setView] = useState<PracticeView>(loadView);
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [sessions, setSessions] = useState<Session[]>(() => byRecent(loadSessions()));
   const [analyses, setAnalyses] = useState<AnalysisEntry[]>(loadAnalyses);
@@ -87,6 +87,7 @@ export function useStudio() {
   useEffect(() => saveAnalyses(analyses), [analyses]);
   useEffect(() => saveVocabulary(cards), [cards]);
   useEffect(() => saveActiveSessionId(activeId), [activeId]);
+  useEffect(() => saveView(view), [view, sessions]);
   useEffect(() => (inHost ? watchHost(setHost) : undefined), []);
   useEffect(() => {
     // 들퍼레 puts in its own colors and theme.
@@ -416,7 +417,6 @@ export function useStudio() {
   };
 
   const reset = () => {
-    if (!window.confirm('이 기기에 저장된 대화, 교정, 복습 카드를 모두 지울까요? 되돌릴 수 없어요.')) return;
     clearWorkspace();
     leaveSession();
     commit([]);

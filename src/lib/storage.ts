@@ -1,6 +1,7 @@
 import type {
   AnalysisEntry,
   ExportBundle,
+  PracticeView,
   Session,
   Settings,
   VocabularyCard,
@@ -13,6 +14,7 @@ const STORAGE_KEYS = {
   analyses: 'speakup-studio-analyses',
   vocabulary: 'speakup-studio-vocabulary',
   activeSessionId: 'speakup-studio-active-session-id',
+  view: 'speakup-studio-view',
 };
 
 export const defaultSettings: Settings = {
@@ -102,6 +104,20 @@ export function saveActiveSessionId(sessionId: string): void {
   }
   window.localStorage.setItem(STORAGE_KEYS.activeSessionId, sessionId);
 }
+
+/** How long a reload still returns to the screen it left, such as when a foldable phone is opened mid-conversation. */
+const VIEW_KEPT_MS = 10 * 60_000;
+
+export function loadView(): PracticeView {
+  try {
+    const { view, at } = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.view) ?? '{}') as { view?: PracticeView; at?: number };
+    return view && at && Date.now() - at < VIEW_KEPT_MS ? view : 'home';
+  } catch {
+    return 'home';
+  }
+}
+
+export const saveView = (view: PracticeView) => window.localStorage.setItem(STORAGE_KEYS.view, JSON.stringify({ view, at: Date.now() }));
 
 export function clearWorkspace(): void {
   Object.values(STORAGE_KEYS).forEach((key) => window.localStorage.removeItem(key));

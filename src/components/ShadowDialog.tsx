@@ -9,7 +9,7 @@ const verdict = (score: number) =>
 
 /** Hear a line, say it, and see which parts the speech recognizer understood. */
 export function ShadowDialog({ studio, line }: { studio: Studio; line: ShadowLine }) {
-  const [phase, setPhase] = useState<'idle' | 'playing' | 'listening'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'playing' | 'opening' | 'listening'>('idle');
   const [heard, setHeard] = useState('');
   const [result, setResult] = useState<ShadowResult | null>(null);
   const [problem, setProblem] = useState('');
@@ -25,6 +25,8 @@ export function ShadowDialog({ studio, line }: { studio: Studio; line: ShadowLin
     };
   }, []);
 
+  const recording = phase === 'opening' || phase === 'listening';
+
   const play = async () => {
     if (phase === 'playing') {
       hush();
@@ -35,16 +37,17 @@ export function ShadowDialog({ studio, line }: { studio: Studio; line: ShadowLin
     if (open.current) setPhase('idle');
   };
   const record = () => {
-    if (phase === 'listening') {
+    if (recording) {
       microphone.current?.finish();
       return;
     }
     hush();
-    setPhase('listening');
+    setPhase('opening');
     setHeard('');
     setResult(null);
     setProblem('');
     microphone.current = listen(line.language, {
+      onReady: () => setPhase('listening'),
       onPartial: setHeard,
       onFinal: (text) => {
         setPhase('idle');
@@ -69,7 +72,7 @@ export function ShadowDialog({ studio, line }: { studio: Studio; line: ShadowLin
       {line.meaningKo ? <p className="shadow-ko">{line.meaningKo}</p> : null}
 
       <div className="shadow-result" aria-live="polite">
-        {phase === 'listening' ? <p className="shadow-heard" lang={line.language}>{heard || '듣고 있어요…'}</p> : null}
+        {recording ? <p className="shadow-heard" lang={line.language}>{heard || (phase === 'opening' ? '마이크를 켜고 있어요…' : '듣고 있어요. 말해 보세요')}</p> : null}
         {result ? (
           <>
             <div className="score-ring"><Ring value={result.score} color={result.score >= 75 ? 'var(--green)' : 'var(--amber)'} /><span className="num">{result.score}</span></div>
@@ -80,8 +83,8 @@ export function ShadowDialog({ studio, line }: { studio: Studio; line: ShadowLin
       </div>
 
       <div className="row-actions center">
-        <button type="button" className="btn btn-soft" onClick={() => void play()} disabled={phase === 'listening'}><Icon name={phase === 'playing' ? 'pause' : 'speaker'} /> {phase === 'playing' ? '멈추기' : '듣기'}</button>
-        <button type="button" className={`btn ${phase === 'listening' ? 'btn-live' : 'btn-primary'}`} onClick={record} disabled={!canListen()}><Icon name="mic" /> {phase === 'listening' ? '다 말했어요' : result ? '다시 말하기' : '말하기'}</button>
+        <button type="button" className="btn btn-soft" onClick={() => void play()} disabled={recording}><Icon name={phase === 'playing' ? 'pause' : 'speaker'} /> {phase === 'playing' ? '멈추기' : '듣기'}</button>
+        <button type="button" className={`btn ${recording ? 'btn-live' : 'btn-primary'}`} onClick={record} disabled={!canListen()}><Icon name="mic" /> {recording ? '다 말했어요' : result ? '다시 말하기' : '말하기'}</button>
       </div>
       <p className="hint center">{canListen() ? '숫자는 음성 인식이 알아들은 비율이에요. 억양 점수는 아니에요.' : '이 브라우저는 음성 인식이 없어 듣기만 할 수 있어요.'}</p>
     </Dialog>

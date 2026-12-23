@@ -55,8 +55,8 @@ function Bubble({ line, studio }: { line: Message; studio: Studio }) {
 }
 
 function VoiceBar({ voice, language }: { voice: VoiceChat; language: string }) {
-  const label = { off: '', thinking: '답을 생각하고 있어요', speaking: '말하는 중이에요', listening: '듣고 있어요. 편하게 말해 보세요', paused: voice.problem || '잠시 멈췄어요' }[voice.phase];
-  const next = { off: '', thinking: '', speaking: '바로 말하기', listening: '말 끝내기', paused: '이어서 말하기' }[voice.phase];
+  const label = { off: '', thinking: '답을 생각하고 있어요', speaking: '말하는 중이에요', opening: '마이크를 켜고 있어요', listening: '듣고 있어요. 편하게 말해 보세요', paused: voice.problem || '잠시 멈췄어요' }[voice.phase];
+  const next = { off: '', thinking: '', speaking: '바로 말하기', opening: '', listening: '말 끝내기', paused: '이어서 말하기' }[voice.phase];
   return (
     <div className="voice" data-phase={voice.phase}>
       <div className="voice-orb" aria-hidden="true"><i /><i /><i /></div>
@@ -74,6 +74,7 @@ function VoiceBar({ voice, language }: { voice: VoiceChat; language: string }) {
 
 function Composer({ studio, voice }: { studio: Studio; voice: VoiceChat }) {
   const [heard, setHeard] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
   const microphone = useRef<ReturnType<typeof listen> | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const { composer, setComposer, host, language } = studio;
@@ -97,7 +98,9 @@ function Composer({ studio, voice }: { studio: Studio; voice: VoiceChat }) {
       setHeard(null);
     };
     setHeard('');
+    setOpen(false);
     microphone.current = listen(language, {
+      onReady: () => setOpen(true),
       onPartial: setHeard,
       onFinal: (text) => {
         end();
@@ -122,7 +125,7 @@ function Composer({ studio, voice }: { studio: Studio; voice: VoiceChat }) {
         <textarea
           ref={field} rows={1} lang={language} value={heard !== null ? heard : composer} readOnly={heard !== null}
           onChange={(event) => setComposer(event.target.value)} onKeyDown={onKeyDown}
-          placeholder={heard !== null ? '듣고 있어요…' : languageConfig(language).composerPlaceholder} aria-label="보낼 문장"
+          placeholder={heard !== null ? (open ? '듣고 있어요…' : '마이크를 켜고 있어요…') : languageConfig(language).composerPlaceholder} aria-label="보낼 문장"
         />
         <button type="button" className={`mic-btn ${heard !== null ? 'live' : ''}`} onClick={dictate} disabled={!canListen()} aria-label={heard !== null ? '받아쓰기 끝내기' : '말로 입력하기'}><Icon name="mic" /></button>
         <button type="submit" className="send-btn" disabled={waiting || heard !== null || !composer.trim()} aria-label="보내기"><Icon name="send" /></button>

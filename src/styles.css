@@ -409,6 +409,7 @@ html[data-theme='dark'] .toast.error { color: #3a0d0b; }
 .guide-fine { font-size: 13px; }
 .guide-faq { display: flex; flex-direction: column; gap: 12px; }
 .note { padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-3); font-size: 13.5px; }
+.note.confirm { display: flex; flex-direction: column; gap: 10px; background: var(--red-soft); }
 .note.amber { background: var(--amber-soft); }
 .note.green { background: var(--green-soft); }
 .note .block-label { display: block; font-weight: 700; color: var(--ink); }

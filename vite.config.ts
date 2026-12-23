@@ -6,7 +6,7 @@ const forMyaide: Plugin = {
   name: 'speakup-for-myaide',
   transformIndexHtml: {
     order: 'pre',
-    handler: (html) => html.replace(/\s*<!-- web-only[\s\S]*?<!-- \/web-only -->/, '').replace('<html ', '<html data-host '),
+    handler: (html) => html.replace(/\s*<!-- web-only[\s\S]*?<!-- \/web-only -->/g, '').replace('<html ', '<html data-host '),
   },
 };
 

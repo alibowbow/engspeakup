@@ -12,6 +12,7 @@ type RecognitionCtor = new () => {
   start: () => void;
   stop: () => void;
   abort: () => void;
+  onstart: (() => void) | null;
   onresult: ((event: { results: ArrayLike<RecognitionResult> }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -116,6 +117,7 @@ export function browserListen(speechLang: string, handlers: ListenHandlers): { f
   recognition.lang = speechLang;
   recognition.interimResults = true;
   recognition.maxAlternatives = 1;
+  recognition.onstart = () => !settled && handlers.onReady?.();
   recognition.onresult = (event) => {
     words = Array.from(event.results, (result) => result[0]?.transcript ?? '').join('').trim();
     if (words && !settled) handlers.onPartial?.(words);

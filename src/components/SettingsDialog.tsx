@@ -13,6 +13,7 @@ export function SettingsDialog({ studio }: { studio: Studio }) {
   const { settings, updateSettings } = studio;
   const [guide, setGuide] = useState(false);
   const [sampling, setSampling] = useState(false);
+  const [erasing, setErasing] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const voice = VOICES.find((item) => item.name === settings.voiceName) ?? VOICES[0];
 
@@ -79,12 +80,25 @@ export function SettingsDialog({ studio }: { studio: Studio }) {
 
       <section className="settings-group">
         <h3>학습 기록</h3>
-        <p className="hint">기록은 이 기기에만 있어요. 다른 기기로 옮기려면 내보낸 파일을 거기서 불러오세요. API 키는 파일에 들어가지 않아요.</p>
+        <p className="hint">
+          {inHost
+            ? '기록은 이 기기에만 있어요. 웹에서 연습한 기록은 웹의 설정에서 내보낸 파일을 여기서 불러오면 합쳐져요.'
+            : '기록은 이 브라우저에만 있어요. 다른 기기로 옮기려면 내보낸 파일을 거기서 불러오세요. API 키는 파일에 들어가지 않아요.'}
+        </p>
         <div className="row-actions">
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void studio.exportData()}><Icon name="download" /> 내보내기</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => (inHost ? void studio.importFromHost() : file.current?.click())}><Icon name="upload" /> 불러오기</button>
-          <button type="button" className="btn btn-danger btn-sm" onClick={studio.reset}>모두 지우기</button>
+          <button type="button" className="btn btn-danger btn-sm" onClick={() => setErasing(true)} disabled={erasing}>모두 지우기</button>
         </div>
+        {erasing ? (
+          <div className="note confirm" role="alert">
+            <p>대화, 교정, 복습 카드가 모두 지워지고 되돌릴 수 없어요.</p>
+            <div className="row-actions">
+              <button type="button" className="btn btn-live btn-sm" onClick={() => { setErasing(false); studio.reset(); }}>지우기</button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setErasing(false)}>취소</button>
+            </div>
+          </div>
+        ) : null}
         <input ref={file} hidden type="file" accept="application/json,.json" onChange={(event) => void pickFile(event)} />
       </section>
       {guide ? <GeminiGuide onClose={() => setGuide(false)} /> : null}

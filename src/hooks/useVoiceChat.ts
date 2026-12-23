@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { hush, listen, speak } from '../lib/voice';
 import type { Studio } from './useStudio';
 
-export type VoicePhase = 'off' | 'thinking' | 'speaking' | 'listening' | 'paused';
+export type VoicePhase = 'off' | 'thinking' | 'speaking' | 'opening' | 'listening' | 'paused';
 
 /**
  * A conversation by voice alone: the partner speaks, the microphone opens, and
@@ -36,10 +36,15 @@ export function useVoiceChat(studio: Studio) {
   };
 
   const hear = (run: number) => {
-    setPhase('listening');
+    setPhase('opening');
     setProblem('');
     microphone.current = listen(now.current.language, {
-      onPartial: (text) => run === turn.current && setPartial(text),
+      onReady: () => run === turn.current && setPhase('listening'),
+      onPartial: (text) => {
+        if (run !== turn.current) return;
+        setPhase('listening');
+        setPartial(text);
+      },
       onFinal: (text) => {
         if (run !== turn.current) return;
         quiet.current = 0;
@@ -96,6 +101,13 @@ export function useVoiceChat(studio: Studio) {
   useEffect(() => {
     if (studio.view !== 'practice' && phase !== 'off') stop();
   }, [studio.view]);
+
+  useEffect(() => {
+    window.speakupPause = () => {
+      if (phase !== 'off') pause();
+      else hush();
+    };
+  });
 
   return {
     phase, partial, problem, start, stop, pause: () => pause(),
