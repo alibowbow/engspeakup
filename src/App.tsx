@@ -7,7 +7,7 @@ import { ReviewView } from './components/ReviewView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { ShadowDialog } from './components/ShadowDialog';
 import { closeTopDialog, Dialog, Icon, type IconName } from './components/ui';
-import { LANGUAGE_LIST } from './data/languages';
+import { LANGUAGE_LIST, LANGUAGES } from './data/languages';
 import { useStudio } from './hooks/useStudio';
 import { useVoiceChat } from './hooks/useVoiceChat';
 import { inHost } from './lib/host';
@@ -26,6 +26,8 @@ export default function App() {
   const voice = useVoiceChat(studio);
   const [picking, setPicking] = useState(false);
   const { view, setView, settings, notice } = studio;
+  const learning = LANGUAGES[settings.targetLanguage];
+  const other = LANGUAGE_LIST.find((item) => item !== learning) ?? learning;
 
   /** Steps back once: a dialog, then a panel, then the voice, then home. False when there is nothing left to close. */
   const back = (): boolean => {
@@ -58,6 +60,7 @@ export default function App() {
           <div className="lang" role="group" aria-label="연습할 언어">
             {LANGUAGE_LIST.map((item) => <button key={item.code} type="button" aria-pressed={settings.targetLanguage === item.code} onClick={() => studio.setLanguage(item.code)}>{item.label}</button>)}
           </div>
+          {inHost ? <button type="button" className="lang-one" onClick={() => studio.setLanguage(other.code)} aria-label={`${other.label}로 바꾸기`}>{learning.label}<Icon name="swap" /></button> : null}
           {!inHost ? <button type="button" className="btn-icon plain" onClick={() => studio.updateSettings({ themeMode: settings.themeMode === 'dark' ? 'light' : 'dark' })} aria-label={settings.themeMode === 'dark' ? '밝은 화면으로' : '어두운 화면으로'}><Icon name={settings.themeMode === 'dark' ? 'sun' : 'moon'} /></button> : null}
           <button type="button" className="btn-icon plain" onClick={() => studio.setShowSettings(true)} aria-label="설정"><Icon name="settings" /></button>
         </div>
