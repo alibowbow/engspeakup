@@ -19,7 +19,13 @@ const Bullets = ({ title, items }: { title: string; items: string[] }) =>
   items.length ? <div className="block"><h3>{title}</h3><ul className="bullets">{items.map((item) => <li key={item}>{item}</li>)}</ul></div> : null;
 const Working = ({ children }: { children: ReactNode }) => <div className="working"><span className="spinner" />{children}</div>;
 
-function Guide({ studio }: { studio: Studio }) {
+/** onUse: a sentence was picked to say. */
+interface BodyProps {
+  studio: Studio;
+  onUse: (text: string) => void;
+}
+
+function Guide({ studio, onUse }: BodyProps) {
   const { scenario, setup, updateSetup, active, language } = studio;
   const kit = scenarioKit(scenario, language);
   const done = active?.completedMissionSteps ?? [];
@@ -41,7 +47,7 @@ function Guide({ studio }: { studio: Studio }) {
         <div className="block"><h3>쓸 수 있는 문장</h3>
           {kit.phrases.map((phrase) => (
             <div key={phrase.text} className="phrase-row">
-              <button type="button" className="phrase" onClick={() => studio.setComposer(phrase.text)}><Line {...phrase} /></button>
+              <button type="button" className="phrase" onClick={() => onUse(phrase.text)}><Line {...phrase} /></button>
               <button type="button" className="btn-icon plain" onClick={() => studio.setShadow({ ...phrase, language })} aria-label="따라 말하기"><Icon name="mic" /></button>
             </div>
           ))}
@@ -73,14 +79,14 @@ function Guide({ studio }: { studio: Studio }) {
   );
 }
 
-function Suggestions({ studio }: { studio: Studio }) {
+function Suggestions({ studio, onUse }: BodyProps) {
   if (studio.busy === 'suggestions') return <Working>지금 할 만한 말을 찾고 있어요…</Working>;
   if (!studio.bundle) return <EmptyState icon="sparkles" title="막힐 때 눌러 보세요">쉬운 문장부터 도전하는 문장까지 세 가지를 보여 드려요.</EmptyState>;
   return (
     <>
       {studio.bundle.suggestions.map((text) => (
         <div key={text} className="phrase-row">
-          <button type="button" className="phrase" lang={studio.language} onClick={() => studio.setComposer(text)}><Line text={text} /></button>
+          <button type="button" className="phrase" lang={studio.language} onClick={() => onUse(text)}><Line text={text} /></button>
           <button type="button" className="btn-icon plain" onClick={() => studio.setShadow({ text, language: studio.language })} aria-label="따라 말하기"><Icon name="mic" /></button>
         </div>
       ))}
@@ -162,12 +168,12 @@ function Recap({ studio }: { studio: Studio }) {
 
 const BODIES = { guide: Guide, suggestions: Suggestions, analysis: Analysis, challenge: Challenge, recap: Recap };
 
-export function ToolsPanel({ studio, tab }: { studio: Studio; tab: ToolTab }) {
+export function ToolsPanel({ studio, tab, onUse }: BodyProps & { tab: ToolTab }) {
   const Body = BODIES[tab];
   return (
     <aside className="tools" aria-label={TITLES[tab]}>
       <header className="tools-head"><h2>{TITLES[tab]}</h2><button type="button" className="btn-icon plain" onClick={() => studio.setToolTab(null)} aria-label="닫기"><Icon name="close" /></button></header>
-      <div className="tools-body"><Body studio={studio} /></div>
+      <div className="tools-body"><Body studio={studio} onUse={onUse} /></div>
     </aside>
   );
 }

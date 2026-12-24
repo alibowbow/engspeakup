@@ -170,6 +170,9 @@ function Welcome({ studio, voice }: { studio: Studio; voice: VoiceChat }) {
   );
 }
 
+/** Up to this width the tools lie over the conversation (styles.css, .tools). */
+const PANEL_COVERS = '(max-width: 1020px)';
+
 export function PracticeView({ studio, voice, onPick }: { studio: Studio; voice: VoiceChat; onPick: () => void }) {
   const { active, scenario, busy, streaming, toolTab } = studio;
   const feed = useRef<HTMLDivElement>(null);
@@ -184,6 +187,13 @@ export function PracticeView({ studio, voice, onPick }: { studio: Studio; voice:
   useEffect(() => {
     feed.current?.scrollTo({ top: feed.current.scrollHeight });
   }, [lines.length, streaming, voice.phase, last?.coach]);
+
+  /** Puts a picked sentence in the input, where it can be seen and sent: out of the voice bar, and out from under the panel. */
+  const use = (text: string) => {
+    if (voice.phase !== 'off') voice.stop();
+    studio.setComposer(text);
+    if (window.matchMedia(PANEL_COVERS).matches) studio.setToolTab(null);
+  };
 
   return (
     <div className="practice" data-tools={Boolean(toolTab)}>
@@ -228,7 +238,7 @@ export function PracticeView({ studio, voice, onPick }: { studio: Studio; voice:
           </div>
         ) : null}
       </section>
-      {toolTab ? <ToolsPanel studio={studio} tab={toolTab} /> : null}
+      {toolTab ? <ToolsPanel studio={studio} tab={toolTab} onUse={use} /> : null}
     </div>
   );
 }
