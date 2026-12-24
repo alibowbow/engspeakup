@@ -208,7 +208,7 @@ export function PracticeView({ studio, voice, onPick }: { studio: Studio; voice:
             </p>
           </div>
           {active ? <button type="button" className="btn btn-ghost btn-sm" onClick={studio.leaveSession} disabled={Boolean(busy)}><Icon name="refresh" /><span className="wide-only">새 대화</span></button> : null}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onPick} disabled={Boolean(busy)}><Icon name="grid" /><span className="wide-only">상황 바꾸기</span></button>
+          <button type="button" className="btn btn-ghost btn-sm" aria-label="상황 바꾸기" onClick={onPick} disabled={Boolean(busy)}><Icon name="grid" /><span className="wide-only">상황 바꾸기</span></button>
         </header>
 
         <div ref={feed} className="chat-feed">

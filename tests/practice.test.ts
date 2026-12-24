@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { CATEGORY_META } from '../src/data/categories';
 import { scenarioKit } from '../src/data/kits';
+import { packed } from '../src/data/packs';
 import { scenarios } from '../src/data/scenarios';
 import { challengeSnapshot, usesExpression } from '../src/lib/challenge';
 import { normalizeTurnCheck } from '../src/lib/coaching';
@@ -26,6 +28,21 @@ describe('scenario kits', () => {
         expect(phrases, `${scenario.id} ${language}`).toHaveLength(3);
         for (const phrase of phrases) expect(phrase.meaningKo, `${scenario.id} ${phrase.text}`).toMatch(/[가-힣]/);
         if (language === 'ja') for (const phrase of phrases) expect(phrase.reading, phrase.text).toMatch(/[\u3040-\u309f]/);
+      }
+    }
+  });
+  it('files every scenario once, under a category that exists', () => {
+    expect(new Set(scenarios.map((scenario) => scenario.id)).size).toBe(scenarios.length);
+    expect(new Set(scenarios.map((scenario) => scenario.title)).size).toBe(scenarios.length);
+    expect(new Set(scenarios.map((scenario) => scenario.category))).toEqual(new Set(CATEGORY_META.map((meta) => meta.key)));
+  });
+  it('teaches expressions that its own lines use', () => {
+    for (const { scenario } of packed) {
+      for (const language of ['en', 'ja'] as const) {
+        const { phrases, vocabulary } = scenarioKit(scenario, language);
+        const used = vocabulary.filter((word) => phrases.some((phrase) => usesExpression(phrase.text, word.phrase)));
+        expect(used.length, `${scenario.id} ${language}`).toBeGreaterThan(0);
+        for (const word of vocabulary) expect(word.meaningKo, `${scenario.id} ${word.phrase}`).toMatch(/[가-힣]/);
       }
     }
   });

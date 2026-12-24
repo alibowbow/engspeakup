@@ -10,7 +10,7 @@ export const expansionScenarios: Scenario[] = [
   {
     id: 'convenience-store',
     title: '편의점 계산과 추가 요청',
-    category: 'Everyday',
+    category: 'Shopping',
     subtitle: '데우기, 봉투, 적립을 짧게 요청하기',
     description: '도시락 데우기, 봉투, 포인트 적립 같은 짧은 요청을 빠르게 처리합니다.',
     difficulty: 'Starter',
@@ -73,7 +73,7 @@ export const expansionScenarios: Scenario[] = [
   {
     id: 'neighbor-noise',
     title: '이웃에게 소음 정중히 말하기',
-    category: 'Everyday',
+    category: 'Home',
     subtitle: '관계를 지키면서 불편을 전달하기',
     description: '늦은 시간 소음을 정중하지만 분명하게 전달하고 합의점을 찾습니다.',
     difficulty: 'Builder',
@@ -94,7 +94,7 @@ export const expansionScenarios: Scenario[] = [
   {
     id: 'utility-setup',
     title: '인터넷·공과금 개통 상담',
-    category: 'Everyday',
+    category: 'Home',
     subtitle: '필요 조건과 일정을 정리해서 말하기',
     description: '이사 후 인터넷 개통, 설치 일정, 요금을 확인하고 예약합니다.',
     difficulty: 'Builder',
@@ -287,7 +287,7 @@ export const expansionScenarios: Scenario[] = [
   {
     id: 'exit-interview',
     title: '퇴사 면담',
-    category: 'Career',
+    category: 'Interview',
     subtitle: '프로답게 이유와 감사를 전달하기',
     description: '퇴사 사유를 솔직하되 프로답게 전하고 인수인계와 관계를 정리합니다.',
     difficulty: 'Mastery',
@@ -417,7 +417,7 @@ export const expansionScenarios: Scenario[] = [
   {
     id: 'emergency-call',
     title: '긴급 상황 신고 통화',
-    category: 'High Stakes',
+    category: 'Emergency',
     subtitle: '위치와 상황을 침착하게 전달하기',
     description: '위급한 순간에 위치, 상황, 인원, 필요한 도움을 침착하고 정확하게 전달합니다.',
     difficulty: 'Momentum',

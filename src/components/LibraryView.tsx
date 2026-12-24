@@ -6,13 +6,15 @@ import type { Studio } from '../hooks/useStudio';
 import type { Scenario } from '../types';
 import { EmptyState, Icon, Line } from './ui';
 
-const searchText = (scenario: Scenario) =>
-  [scenario.title, scenario.subtitle, scenario.description, scenario.category, categoryMeta(scenario.category).label, difficultyMeta(scenario.difficulty).label, ...scenario.tags].join(' ').toLowerCase();
+const searchText = (scenario: Scenario) => [
+  scenario.title, scenario.subtitle, scenario.description, scenario.category, categoryMeta(scenario.category).label, difficultyMeta(scenario.difficulty).label,
+  scenario.userRole, scenario.aiRole, ...scenario.missionSteps, ...scenario.warmups, ...scenario.vocabulary.map((word) => word.meaningKo), ...scenario.tags,
+].join(' ').toLowerCase();
 
-/** Categories that fold open to their scenarios; searching opens the ones that match. */
+/** Every category at a glance; one at a time folds open to its scenarios, and searching opens all that match. */
 export function ScenarioTree({ studio, selected, onSelect }: { studio: Studio; selected: string; onSelect: (id: string) => void }) {
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState<Record<string, boolean>>(() => ({ [studio.scenario.category]: true }));
+  const [open, setOpen] = useState('');
   const wanted = query.trim().toLowerCase();
   const best = new Map<string, number>();
   const practiced = new Set<string>();
@@ -20,22 +22,37 @@ export function ScenarioTree({ studio, selected, onSelect }: { studio: Studio; s
     if (session.messages.length > 2) practiced.add(session.scenarioId);
     if (session.challengeReview) best.set(session.scenarioId, Math.max(best.get(session.scenarioId) ?? 0, session.challengeReview.score100));
   }
+  const current = scenarios.find((scenario) => scenario.id === selected)?.category;
   const groups = CATEGORY_META
-    .map((meta) => ({ meta, items: scenarios.filter((scenario) => scenario.category === meta.key && (!wanted || searchText(scenario).includes(wanted))) }))
+    .map((meta) => ({
+      meta,
+      items: scenarios
+        .filter((scenario) => scenario.category === meta.key && (!wanted || searchText(scenario).includes(wanted)))
+        .sort((a, b) => difficultyMeta(a.difficulty).level - difficultyMeta(b.difficulty).level),
+    }))
     .filter((group) => group.items.length);
 
+  const toggle = (key: string, row: HTMLElement) => {
+    setOpen((now) => (now === key ? '' : key));
+    // Bring what opened into view, then keep its category in view above it.
+    requestAnimationFrame(() => {
+      row.nextElementSibling?.scrollIntoView({ block: 'nearest' });
+      row.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
   return (
-    <div className="tree">
+    <div className="tree" data-finding={Boolean(wanted)}>
       <div className="tree-search">
         <Icon name="search" />
-        <input className="input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="상황, 난이도로 찾기" aria-label="시나리오 찾기" />
+        <input className="input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="상황, 상대, 난이도로 찾기" aria-label="시나리오 찾기" />
       </div>
-      {groups.map(({ meta, items }) => {
-        const shown = Boolean(wanted) || Boolean(open[meta.key]);
+      <div className="tree-grid">{groups.map(({ meta, items }) => {
+        const shown = Boolean(wanted) || open === meta.key;
         const count = items.filter((item) => practiced.has(item.id)).length;
         return (
           <section key={meta.key}>
-            <button type="button" className="tree-cat" aria-expanded={shown} onClick={() => setOpen((now) => ({ ...now, [meta.key]: !now[meta.key] }))}>
+            <button type="button" className={`tree-cat ${meta.key === current ? 'sel' : ''}`} aria-expanded={shown} onClick={(event) => toggle(meta.key, event.currentTarget)}>
               <span className={`tree-chevron ${shown ? 'open' : ''}`}><Icon name="chevron" /></span>
               <span className="tree-emoji" style={{ background: meta.soft }}>{meta.emoji}</span>
               <b>{meta.label}</b>
@@ -54,7 +71,7 @@ export function ScenarioTree({ studio, selected, onSelect }: { studio: Studio; s
             ) : null}
           </section>
         );
-      })}
+      })}</div>
       {!groups.length ? <EmptyState icon="search" title="찾는 상황이 없어요">‘커스텀’에서 원하는 상황을 직접 만들 수 있어요.</EmptyState> : null}
     </div>
   );

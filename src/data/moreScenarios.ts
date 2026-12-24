@@ -8,7 +8,7 @@ export const moreScenarios: Scenario[] = [
   {
     id: 'grocery-checkout',
     title: '마트 계산대 대화',
-    category: 'Everyday',
+    category: 'Shopping',
     subtitle: '멤버십, 봉투, 결제 수단을 가볍게 처리하기',
     description: '계산대에서 멤버십 적립, 봉투 여부, 결제 방법을 짧고 자연스럽게 주고받습니다.',
     difficulty: 'Starter',
@@ -29,7 +29,7 @@ export const moreScenarios: Scenario[] = [
   {
     id: 'gym-membership',
     title: '헬스장 등록 상담',
-    category: 'Everyday',
+    category: 'Hobby',
     subtitle: '원하는 조건과 예산을 비교하며 등록하기',
     description: '이용 시간, 가격, 트레이너 옵션을 묻고 나에게 맞는 멤버십을 고릅니다.',
     difficulty: 'Builder',
@@ -113,7 +113,7 @@ export const moreScenarios: Scenario[] = [
   {
     id: 'coffee-chat',
     title: '커리어 커피챗',
-    category: 'Career',
+    category: 'Interview',
     subtitle: '선배에게 조언을 구하고 관계를 이어 가기',
     description: '관심 분야 선배에게 커리어 전환, 스킬, 다음 단계에 대한 조언을 자연스럽게 구합니다.',
     difficulty: 'Builder',

@@ -2,6 +2,7 @@ import type { CoachMode, Scenario } from '../types';
 import { extraScenarios } from './extraScenarios';
 import { moreScenarios } from './moreScenarios';
 import { expansionScenarios } from './expansionScenarios';
+import { packed } from './packs';
 
 export const modelPresets = [
   'gemma-4-31b-it',
@@ -28,7 +29,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'cafe-rescue',
     title: '카페 주문 리커버리',
-    category: 'Everyday',
+    category: 'Food',
     subtitle: '주문 변경과 재확인을 자연스럽게 처리하기',
     description: '메뉴를 고르고, 옵션을 수정하고, 주문 실수를 공손하게 바로잡는 실전 회화입니다.',
     difficulty: 'Starter',
@@ -50,7 +51,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'roommate-boundaries',
     title: '룸메이트와 생활 규칙 조율',
-    category: 'Everyday',
+    category: 'Home',
     subtitle: '부담 없이 경계와 요청을 전달하기',
     description: '소음, 청소, 공용 공간 사용 같은 생활 이슈를 예의 있게 조율합니다.',
     difficulty: 'Builder',
@@ -72,7 +73,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'shopping-return',
     title: '쇼핑몰 환불과 교환',
-    category: 'Everyday',
+    category: 'Shopping',
     subtitle: '문제 상황을 조리 있게 설명하고 해결안 끌어내기',
     description: '사이즈, 불량, 영수증 이슈가 있는 상황에서 환불이나 교환을 요청합니다.',
     difficulty: 'Starter',
@@ -182,7 +183,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'interview-story',
     title: '면접 STAR 답변',
-    category: 'Career',
+    category: 'Interview',
     subtitle: '경험을 구조적으로 전달하는 답변 훈련',
     description: '성과, 갈등 해결, 리더십 경험을 STAR 구조로 답하는 면접 상황입니다.',
     difficulty: 'Momentum',
@@ -226,7 +227,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'salary-negotiation',
     title: '연봉 협상',
-    category: 'Career',
+    category: 'Interview',
     subtitle: '시장 가치와 근거를 바탕으로 설득하기',
     description: '현재 성과와 시장 수준을 토대로 보상 조정을 제안하는 대화입니다.',
     difficulty: 'Mastery',
@@ -270,7 +271,7 @@ export const scenarios: Scenario[] = [
   {
     id: 'doctor-appointment',
     title: '병원 증상 설명과 질문',
-    category: 'High Stakes',
+    category: 'Health',
     subtitle: '증상, 기간, 강도를 체계적으로 말하기',
     description: '증상의 시작 시점, 빈도, 악화 요인을 설명하고 필요한 질문을 합니다.',
     difficulty: 'Momentum',
@@ -337,6 +338,7 @@ export const scenarios: Scenario[] = [
   ...extraScenarios,
   ...moreScenarios,
   ...expansionScenarios,
+  ...packed.map((entry) => entry.scenario),
 ];
 
 export const spotlightScenarioIds = [

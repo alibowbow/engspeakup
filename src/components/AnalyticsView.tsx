@@ -25,6 +25,13 @@ export function AnalyticsView({ studio }: { studio: Studio }) {
     ['말한 시간', formatMinutes(total)], ['연속 학습', `${streak}일`], ['내가 한 말', `${turns.length}번`],
     ['자연스러운 문장', checked.length ? `${Math.round((natural / checked.length) * 100)}%` : '—'], ['해본 상황', `${practiced.size}/${scenarios.length - 1}`], ['복습 카드', `${cards.length}장`],
   ];
+  const progress = CATEGORY_META.filter((meta) => meta.key !== 'Custom Lab').map((meta) => ({
+    meta,
+    all: scenarios.filter((scenario) => scenario.category === meta.key).length,
+    done: [...practiced].filter((id) => scenarioById(id).category === meta.key).length,
+  }));
+  const tried = progress.filter((item) => item.done);
+  const untried = progress.filter((item) => !item.done);
 
   return (
     <div className="analytics">
@@ -43,12 +50,9 @@ export function AnalyticsView({ studio }: { studio: Studio }) {
         <section className="card">
           <h2>상황별 진도</h2>
           <dl className="subscores wide">
-            {CATEGORY_META.filter((meta) => meta.key !== 'Custom Lab').map((meta) => {
-              const all = scenarios.filter((scenario) => scenario.category === meta.key).length;
-              const done = [...practiced].filter((id) => scenarioById(id).category === meta.key).length;
-              return <div key={meta.key}><dt>{meta.emoji} {meta.label}</dt><dd><span className="bar"><i style={{ width: `${(done / all) * 100}%`, background: meta.color }} /></span>{done}/{all}</dd></div>;
-            })}
+            {tried.map(({ meta, all, done }) => <div key={meta.key}><dt>{meta.emoji} {meta.label}</dt><dd><span className="bar"><i style={{ width: `${(done / all) * 100}%`, background: meta.color }} /></span>{done}/{all}</dd></div>)}
           </dl>
+          {untried.length ? <p className="hint">아직 안 해본 곳: {untried.map(({ meta }) => meta.label).join(', ')}</p> : null}
         </section>
       </div>
       <p className="hint">말한 시간은 보낸 문장의 길이로 어림한 값이에요.</p>

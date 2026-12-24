@@ -7,14 +7,20 @@ import { sessionLanguage, type Studio } from '../hooks/useStudio';
 import type { Scenario, Session } from '../types';
 import { Icon, Ring } from './ui';
 
-/** Three situations to try today: ones not practiced yet first, the same all day. */
+/** Three situations to try today: ones not practiced yet first, from different categories, the same all day. */
 function picksForToday(sessions: Session[]): Scenario[] {
   const done = new Set(sessions.filter((session) => session.messages.length > 2).map((session) => session.scenarioId));
   const pool = scenarios.filter((scenario) => !scenario.isCustom);
   const fresh = pool.filter((scenario) => !done.has(scenario.id));
   const from = fresh.length >= 3 ? fresh : pool;
   const day = Math.floor(Date.now() / 86_400_000);
-  return [0, 1, 2].map((index) => from[(day * 7 + index * 11) % from.length]).filter((item, index, all) => all.indexOf(item) === index);
+  const picks: Scenario[] = [];
+  // A prime stride larger than the list visits every scenario once.
+  for (let step = 0; step < from.length && picks.length < 3; step += 1) {
+    const next = from[(day * 67 + step * 1009) % from.length];
+    if (!picks.some((item) => item.category === next.category)) picks.push(next);
+  }
+  return picks;
 }
 
 export function HomeView({ studio }: { studio: Studio }) {

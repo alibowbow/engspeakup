@@ -4,7 +4,7 @@ export const extraScenarios: Scenario[] = [
   {
     id: 'dinner-reservation',
     title: '레스토랑 예약과 좌석 요청',
-    category: 'Everyday',
+    category: 'Food',
     subtitle: '시간, 인원, 좌석 조건을 짧고 분명하게 말하기',
     description: '전화나 현장에서 예약 상황을 확인하고 원하는 좌석이나 특별 요청을 전달합니다.',
     difficulty: 'Starter',
@@ -25,7 +25,7 @@ export const extraScenarios: Scenario[] = [
   {
     id: 'phone-plan',
     title: '통신사 요금제 변경',
-    category: 'Everyday',
+    category: 'Phone',
     subtitle: '현재 문제와 원하는 조건을 비교하며 말하기',
     description: '요금, 데이터, 해외 사용 등 원하는 조건을 설명하고 더 나은 요금제를 찾습니다.',
     difficulty: 'Builder',
@@ -46,7 +46,7 @@ export const extraScenarios: Scenario[] = [
   {
     id: 'pet-clinic',
     title: '반려동물 병원 상담',
-    category: 'Everyday',
+    category: 'Health',
     subtitle: '증상과 행동 변화를 구체적으로 전달하기',
     description: '반려동물의 식욕, 활동량, 이상 행동을 설명하고 필요한 조치를 묻습니다.',
     difficulty: 'Builder',
@@ -67,7 +67,7 @@ export const extraScenarios: Scenario[] = [
   {
     id: 'bank-issue',
     title: '은행 거래 문제 해결',
-    category: 'Everyday',
+    category: 'Money',
     subtitle: '거래 내역과 요청 사항을 정확히 설명하기',
     description: '이중 결제, 카드 잠금, 해외 승인 문제를 상담하며 해결 절차를 묻습니다.',
     difficulty: 'Momentum',
@@ -235,7 +235,7 @@ export const extraScenarios: Scenario[] = [
   {
     id: 'job-offer-followup',
     title: '오퍼 후속 질문',
-    category: 'Career',
+    category: 'Interview',
     subtitle: '조건, 역할, 시작일을 깔끔하게 정리하기',
     description: '채용 오퍼를 받은 뒤 조건과 기대치를 확인하고 다음 단계를 합의합니다.',
     difficulty: 'Momentum',
@@ -361,7 +361,7 @@ export const extraScenarios: Scenario[] = [
   {
     id: 'doctor-followup',
     title: '진료 후 경과 상담',
-    category: 'High Stakes',
+    category: 'Health',
     subtitle: '증상 변화와 복용 후 상태를 정리하기',
     description: '진료 후 증상 변화, 약 복용 후 반응, 추가 우려를 정리해 의사와 상담합니다.',
     difficulty: 'Momentum',
@@ -403,7 +403,7 @@ export const extraScenarios: Scenario[] = [
   {
     id: 'apartment-contract',
     title: '임대 계약 조건 확인',
-    category: 'High Stakes',
+    category: 'Home',
     subtitle: '주거 계약의 핵심 조건을 꼼꼼히 묻기',
     description: '보증금, 계약 기간, 수리 책임, 퇴실 조건 같은 핵심 조항을 확인합니다.',
     difficulty: 'Mastery',

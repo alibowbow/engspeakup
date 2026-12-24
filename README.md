@@ -9,7 +9,7 @@
 - **따라 말하기**: 문장을 듣고 따라 하면 음성 인식이 알아듣지 못한 부분을 표시합니다. 숫자는 알아들은 비율이며 억양 점수는 아닙니다.
 - **복습 카드**: 고친 문장과 어휘를 담아 두면 잊을 만할 때 다시 나옵니다.
 - **챌린지**: 정한 턴을 채우면 여섯 항목으로 채점합니다.
-- **시나리오 62개**: 영어와 일본어 각각의 문장·뜻·읽는 법이 있습니다.
+- **시나리오 217개, 카테고리 22개**: 영어와 일본어 각각의 문장·뜻·읽는 법이 있습니다.
 
 ## 실행
 
@@ -41,5 +41,5 @@ npm run build:myaide  # 들퍼레에 넣을 페이지 (dist-myaide/)
 - `src/components/`: 화면별 컴포넌트
 - `src/lib/ai.ts`, `voice.ts`: 웹과 들퍼레의 차이를 가리는 AI·음성 창구
 - `src/lib/srs.ts`, `stats.ts`, `pronunciation.ts`, `challenge.ts`: 복습 간격, 학습 통계, 따라 말하기 비교, 챌린지 채점
-- `src/data/`: 시나리오, 일본어 문장(`japaneseKits.ts`), 영어 문장의 뜻(`englishMeanings.ts`)
+- `src/data/`: 카테고리(`categories.ts`)와 시나리오. 새 시나리오는 `packs/`에 한 줄 묶음으로 넣으면 영어·일본어·뜻이 함께 들어갑니다. 예전 시나리오의 일본어 문장과 뜻은 `japaneseKits.ts`, `englishMeanings.ts`에 있습니다.
 - `src/styles.css`: 모든 스타일. 예전 정적 페이지(`analyses.html`, `favorites.html`)도 이 파일을 씁니다.
